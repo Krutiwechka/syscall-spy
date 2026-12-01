@@ -45,4 +45,4 @@ All intercepted calls are printed to `stderr` with the `[SPY]` prefix:
 
 ## License
 
-Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE).
+Licensed under [Apache License, Version 2.0](LICENSE-APACHE).
