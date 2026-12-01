@@ -160,11 +160,11 @@ pub unsafe extern "C" fn read(fd: c_int, buf: *mut c_void, count: size_t) -> ssi
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn open(pathname: *const c_char, flags: c_int, mode: mode_t) -> c_int {
+pub unsafe extern "C" fn open(pathname: *const c_char, flags: c_int, mut args: ...) -> c_int {
     let addr = unsafe { func_addr(&OPEN_ADDR, c"open") };
     let open_fn: unsafe extern "C" fn(*const c_char, c_int, mode_t) -> c_int =
         unsafe { std::mem::transmute(addr) };
-    let r_mode = if needs_mode(flags) { mode } else { 0 };
+    let r_mode = if needs_mode(flags) { unsafe {args.next_arg()}} else { 0 };
     let ret = unsafe { open_fn(pathname, flags, r_mode) };
     unsafe {
         log(format_args!(
@@ -192,12 +192,12 @@ pub unsafe extern "C" fn openat(
     dirfd: c_int,
     pathname: *const c_char,
     flags: c_int,
-    mode: mode_t,
+    mut args: ...,
 ) -> c_int {
     let addr = unsafe { func_addr(&OPENAT_ADDR, c"openat") };
     let openat_fn: unsafe extern "C" fn(c_int, *const c_char, c_int, mode_t) -> c_int =
         unsafe { std::mem::transmute(addr) };
-    let r_mode = if needs_mode(flags) { mode } else { 0 };
+    let r_mode = if needs_mode(flags) { unsafe {args.next_arg()}} else { 0 };
     let ret = unsafe { openat_fn(dirfd, pathname, flags, r_mode) };
     match dirfd {
         libc::AT_FDCWD => unsafe {
